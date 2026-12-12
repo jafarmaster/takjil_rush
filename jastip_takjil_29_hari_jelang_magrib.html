@@ -1,0 +1,2355 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Jastip Takjil: 29 Hari Jelang Magrib</title>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #1a0f26;
+            --panel-bg: rgba(29, 17, 43, 0.92);
+            --gold: #f4b43a;
+            --gold-bright: #fcd34d;
+            --gold-dark: #b45309;
+            --emerald: #3d8b55;
+            --emerald-bright: #10b981;
+            --crimson: #ef4444;
+            --cream: #f7e7ce;
+            --brown-outline: #3e2723;
+        }
+
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background: radial-gradient(circle at center, #381e54 0%, #140b20 100%);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            color: #fff;
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #app-wrapper {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            max-width: 1180px;
+            max-height: 780px;
+            background: #221433;
+            border-radius: 18px;
+            box-shadow: 0 24px 64px rgba(0, 0, 0, 0.8), 0 0 0 3px rgba(244, 180, 58, 0.5);
+            overflow: hidden;
+        }
+
+        @media (max-width: 820px) {
+            #app-wrapper {
+                max-width: 100%;
+                max-height: 100%;
+                border-radius: 0;
+                box-shadow: none;
+            }
+        }
+
+        canvas#gameCanvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            image-rendering: pixelated;
+            touch-action: none;
+        }
+
+        /* ================= HUD ATAS ================= */
+        #hud-top {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            right: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 8px;
+            pointer-events: none;
+            z-index: 15;
+        }
+
+        .hud-box {
+            background: var(--panel-bg);
+            backdrop-filter: blur(8px);
+            border: 2px solid rgba(244, 180, 58, 0.55);
+            border-radius: 14px;
+            padding: 8px 12px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+        }
+
+        .hud-title {
+            font-family: 'Fredoka', cursive;
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--gold-bright);
+            margin-bottom: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        #order-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .order-chip {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1.5px solid rgba(255, 255, 255, 0.16);
+            border-radius: 9px;
+            padding: 3px 8px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            transition: all 0.2s;
+        }
+
+        .order-chip.done {
+            background: rgba(16, 185, 129, 0.25);
+            border-color: var(--emerald-bright);
+            color: #a7f3d0;
+            text-decoration: line-through;
+            opacity: 0.8;
+        }
+
+        .order-chip canvas {
+            width: 24px;
+            height: 24px;
+            image-rendering: pixelated;
+        }
+
+        /* Tas & Status Kanan */
+        #hud-right-group {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 6px;
+        }
+
+        #status-bar {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .stat-col {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+        }
+
+        .stat-lbl {
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            color: #d8b4fe;
+            font-weight: 700;
+        }
+
+        .stat-val {
+            font-family: 'Fredoka', cursive;
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        #clock-val {
+            color: var(--gold-bright);
+        }
+
+        #clock-val.urgent {
+            color: #f87171;
+            animation: blinkPulse 0.6s infinite alternate;
+        }
+
+        @keyframes blinkPulse {
+            from { transform: scale(1); }
+            to { transform: scale(1.1); }
+        }
+
+        #bag-bar {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 10px;
+        }
+
+        .bag-slot {
+            width: 28px;
+            height: 28px;
+            border-radius: 7px;
+            background: rgba(0, 0, 0, 0.35);
+            border: 1.5px dashed rgba(244, 180, 58, 0.45);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .bag-slot.filled {
+            background: rgba(244, 180, 58, 0.22);
+            border-style: solid;
+            border-color: var(--gold);
+        }
+
+        .bag-slot canvas {
+            width: 22px;
+            height: 22px;
+            image-rendering: pixelated;
+        }
+
+        /* ================= TUTORIAL INTERAKTIF IN-GAME ================= */
+        #tutorial-banner {
+            position: absolute;
+            bottom: 92px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: min(92%, 560px);
+            background: rgba(24, 14, 38, 0.95);
+            border: 2.5px solid var(--gold);
+            border-radius: 16px;
+            padding: 12px 16px;
+            z-index: 22;
+            box-shadow: 0 12px 30px rgba(0,0,0,0.65);
+            display: none;
+            align-items: center;
+            gap: 12px;
+        }
+
+        #tutorial-banner.active {
+            display: flex;
+            animation: slideUp 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            from { transform: translate(-50%, 16px); opacity: 0; }
+            to { transform: translate(-50%, 0); opacity: 1; }
+        }
+
+        .tut-step-badge {
+            background: var(--gold);
+            color: #1e0f33;
+            font-family: 'Fredoka', cursive;
+            font-weight: 700;
+            font-size: 0.8rem;
+            padding: 4px 10px;
+            border-radius: 8px;
+            white-space: nowrap;
+        }
+
+        #tutorial-text {
+            font-size: 0.84rem;
+            line-height: 1.4;
+            color: #fef3c7;
+            flex: 1;
+        }
+
+        /* ================= KONTROL MOBILE & CHROMEBOOK TOUCH ================= */
+        #touch-controls {
+            position: absolute;
+            bottom: 14px;
+            left: 16px;
+            right: 16px;
+            display: none;
+            justify-content: space-between;
+            align-items: flex-end;
+            pointer-events: none;
+            z-index: 20;
+        }
+
+        @media (pointer: coarse), (max-width: 900px) {
+            #touch-controls {
+                display: flex;
+            }
+        }
+
+        #joystick-zone {
+            width: 124px;
+            height: 124px;
+            border-radius: 50%;
+            background: rgba(29, 17, 43, 0.65);
+            border: 2px solid rgba(244, 180, 58, 0.5);
+            position: relative;
+            pointer-events: auto;
+            touch-action: none;
+        }
+
+        #joystick-knob {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 35% 35%, #fcd34d, #d97706);
+            border: 2px solid #fff;
+            position: absolute;
+            top: 36px;
+            left: 36px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+            pointer-events: none;
+        }
+
+        #btn-touch-action {
+            pointer-events: auto;
+            width: 84px;
+            height: 84px;
+            border-radius: 50%;
+            background: linear-gradient(180deg, #10b981 0%, #047857 100%);
+            border: 3px solid #a7f3d0;
+            color: #fff;
+            font-family: 'Fredoka', cursive;
+            font-size: 1.05rem;
+            font-weight: 700;
+            box-shadow: 0 6px 20px rgba(16, 185, 129, 0.55);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            touch-action: none;
+        }
+
+        #btn-touch-action:active {
+            transform: scale(0.92);
+        }
+
+        /* ================= OVERLAY SCREENS ================= */
+        .screen-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(18, 10, 30, 0.9);
+            backdrop-filter: blur(8px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            z-index: 40;
+            overflow-y: auto;
+        }
+
+        .screen-overlay.hidden {
+            display: none;
+        }
+
+        .card-modal {
+            background: linear-gradient(165deg, #32194f 0%, #1b0e2d 100%);
+            border: 3px solid var(--gold);
+            border-radius: 22px;
+            width: 100%;
+            max-width: 680px;
+            max-height: 94vh;
+            overflow-y: auto;
+            padding: 20px 22px;
+            text-align: center;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85);
+        }
+
+        .logo-container {
+            max-width: 340px;
+            margin: 0 auto 10px;
+        }
+
+        .logo-container img {
+            width: 100%;
+            height: auto;
+            display: block;
+            image-rendering: pixelated;
+            filter: drop-shadow(0 6px 14px rgba(0,0,0,0.5));
+        }
+
+        h2 {
+            font-family: 'Fredoka', cursive;
+            font-size: clamp(1.4rem, 3.2vw, 1.95rem);
+            color: var(--gold-bright);
+            margin-bottom: 6px;
+        }
+
+        .sub-text {
+            font-size: 0.88rem;
+            color: #e9d5ff;
+            line-height: 1.45;
+            margin-bottom: 14px;
+        }
+
+        /* Pemilih Tingkat Kesulitan */
+        .diff-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+
+        @media (max-width: 600px) {
+            .diff-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .diff-btn {
+            background: rgba(255, 255, 255, 0.07);
+            border: 2px solid rgba(255, 255, 255, 0.18);
+            border-radius: 12px;
+            padding: 9px 6px;
+            color: #fff;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: center;
+        }
+
+        .diff-btn.selected {
+            background: rgba(244, 180, 58, 0.22);
+            border-color: var(--gold-bright);
+            box-shadow: 0 0 15px rgba(244, 180, 58, 0.35);
+            transform: translateY(-2px);
+        }
+
+        .diff-btn .d-name {
+            font-family: 'Fredoka', cursive;
+            font-size: 0.92rem;
+            font-weight: 700;
+            display: block;
+        }
+
+        .diff-btn .d-desc {
+            font-size: 0.68rem;
+            color: #d8b4fe;
+            display: block;
+            margin-top: 2px;
+        }
+
+        /* Tutorial Opening Box */
+        .opening-tutorial {
+            background: rgba(0, 0, 0, 0.32);
+            border: 1.5px solid rgba(244, 180, 58, 0.35);
+            border-radius: 14px;
+            padding: 12px 14px;
+            margin-bottom: 16px;
+            text-align: left;
+        }
+
+        .opening-tutorial h3 {
+            font-family: 'Fredoka', cursive;
+            font-size: 0.95rem;
+            color: var(--gold-bright);
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .tut-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+            font-size: 0.78rem;
+            color: #f3e8ff;
+        }
+
+        @media (max-width: 560px) {
+            .tut-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .tut-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 9px;
+            padding: 7px 10px;
+            line-height: 1.35;
+        }
+
+        .tut-card strong {
+            color: var(--gold-bright);
+        }
+
+        /* Tombol Utama */
+        .btn-row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .btn-gold {
+            background: linear-gradient(180deg, #fcd34d 0%, #d97706 100%);
+            color: #1e0f33;
+            font-family: 'Fredoka', cursive;
+            font-size: 1.08rem;
+            font-weight: 700;
+            border: none;
+            border-radius: 13px;
+            padding: 12px 22px;
+            cursor: pointer;
+            box-shadow: 0 5px 0 #92400e;
+            transition: transform 0.1s;
+            flex: 1;
+            min-width: 170px;
+        }
+
+        .btn-gold:active {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 #92400e;
+        }
+
+        .btn-emerald {
+            background: linear-gradient(180deg, #34d399 0%, #059669 100%);
+            color: #fff;
+            font-family: 'Fredoka', cursive;
+            font-size: 1rem;
+            font-weight: 700;
+            border: none;
+            border-radius: 13px;
+            padding: 12px 18px;
+            cursor: pointer;
+            box-shadow: 0 5px 0 #065f46;
+            flex: 1;
+            min-width: 150px;
+        }
+
+        .btn-emerald:active {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 #065f46;
+        }
+
+        .btn-ghost {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1.5px solid rgba(255, 255, 255, 0.25);
+            color: #fff;
+            font-family: 'Fredoka', cursive;
+            font-size: 0.95rem;
+            padding: 10px 16px;
+            border-radius: 12px;
+            cursor: pointer;
+        }
+
+        /* Grid Peta 29 Hari Puasa */
+        .days-grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 8px;
+            margin: 12px 0 16px;
+        }
+
+        @media (max-width: 560px) {
+            .days-grid {
+                grid-template-columns: repeat(5, 1fr);
+                gap: 6px;
+            }
+        }
+
+        .day-tile {
+            background: rgba(255, 255, 255, 0.08);
+            border: 2px solid rgba(244, 180, 58, 0.35);
+            border-radius: 11px;
+            padding: 8px 4px;
+            cursor: pointer;
+            position: relative;
+            transition: all 0.15s;
+        }
+
+        .day-tile:hover:not(.locked) {
+            border-color: var(--gold-bright);
+            background: rgba(244, 180, 58, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .day-tile.locked {
+            opacity: 0.4;
+            cursor: not-allowed;
+            border-color: rgba(255,255,255,0.1);
+        }
+
+        .day-tile.special {
+            border-color: #f472b6;
+            background: rgba(244, 114, 182, 0.14);
+        }
+
+        .day-num {
+            font-family: 'Fredoka', cursive;
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        .day-stars {
+            font-size: 0.65rem;
+            color: var(--gold-bright);
+            margin-top: 2px;
+        }
+
+        /* Toko Upgrade */
+        .shop-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin: 12px 0 16px;
+        }
+
+        @media (max-width: 600px) {
+            .shop-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .shop-item {
+            background: rgba(0, 0, 0, 0.32);
+            border: 2px solid rgba(244, 180, 58, 0.35);
+            border-radius: 14px;
+            padding: 12px 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .shop-item canvas {
+            width: 48px;
+            height: 48px;
+            image-rendering: pixelated;
+        }
+
+        .shop-item h4 {
+            font-family: 'Fredoka', cursive;
+            font-size: 0.95rem;
+            color: var(--gold-bright);
+        }
+
+        .shop-item p {
+            font-size: 0.74rem;
+            color: #d8b4fe;
+            line-height: 1.3;
+        }
+
+        /* Kartu Cerita Sebelum Level */
+        .story-box {
+            background: rgba(0, 0, 0, 0.35);
+            border-left: 4px solid var(--gold-bright);
+            border-radius: 12px;
+            padding: 14px 16px;
+            text-align: left;
+            margin: 12px 0;
+            font-size: 0.92rem;
+            line-height: 1.55;
+            color: #fef3c7;
+        }
+
+        .challenge-tag {
+            display: inline-block;
+            background: rgba(239, 68, 68, 0.22);
+            border: 1px solid #f87171;
+            color: #fca5a5;
+            font-size: 0.78rem;
+            font-weight: 700;
+            padding: 4px 12px;
+            border-radius: 999px;
+            margin-bottom: 12px;
+        }
+
+        /* Ending Lebaran */
+        .ending-art {
+            width: 100%;
+            max-width: 460px;
+            margin: 0 auto 12px;
+            border-radius: 14px;
+            overflow: hidden;
+            border: 3px solid var(--gold);
+            box-shadow: 0 10px 28px rgba(0,0,0,0.6);
+        }
+
+        .ending-art img {
+            width: 100%;
+            height: auto;
+            display: block;
+            image-rendering: pixelated;
+        }
+
+        #toast-msg {
+            position: absolute;
+            top: 84px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(16, 185, 129, 0.95);
+            color: #fff;
+            font-weight: 700;
+            font-size: 0.84rem;
+            padding: 6px 16px;
+            border-radius: 999px;
+            box-shadow: 0 6px 18px rgba(0,0,0,0.45);
+            z-index: 30;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s;
+        }
+
+        #toast-msg.show {
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+
+<div id="app-wrapper">
+    <!-- Aset Gambar Eksternal -->
+    <img id="img-logo" src="logo_judul.png" alt="Logo Jastip Takjil" style="display:none;">
+    <img id="img-sprites" src="takjil_sprites.png" alt="Takjil Sprites" style="display:none;">
+    <img id="img-props" src="takjil_prop.png" alt="Takjil Props" style="display:none;">
+    <img id="img-npc" src="takjil_npc.png" alt="Takjil NPC" style="display:none;">
+    <img id="img-ending" src="ending_lebaran.png" alt="Ending Lebaran" style="display:none;">
+
+    <!-- Canvas Permainan Utama -->
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- HUD Permainan -->
+    <div id="hud-top">
+        <div class="hud-box" style="max-width: 56%;">
+            <div class="hud-title">
+                <span id="hud-day-label">📋 Order Hari 1</span>
+                <span id="hud-diff-badge" style="font-size:0.68rem; background:rgba(255,255,255,0.12); padding:2px 7px; border-radius:6px;">SEDANG</span>
+            </div>
+            <div id="order-list"></div>
+        </div>
+
+        <div id="hud-right-group">
+            <div class="hud-box" id="status-bar">
+                <div class="stat-col">
+                    <span class="stat-lbl">Jelang Magrib</span>
+                    <span class="stat-val" id="clock-val">16:30</span>
+                </div>
+                <div style="width:1.5px; height:28px; background:rgba(255,255,255,0.15);"></div>
+                <div class="stat-col">
+                    <span class="stat-lbl">Koin</span>
+                    <span class="stat-val" id="coin-val" style="color:#fcd34d;">0</span>
+                </div>
+                <div style="width:1.5px; height:28px; background:rgba(255,255,255,0.15);"></div>
+                <div class="stat-col">
+                    <span class="stat-lbl">Skor</span>
+                    <span class="stat-val" id="score-val">0</span>
+                </div>
+            </div>
+
+            <div class="hud-box" id="bag-bar">
+                <span style="font-size:0.72rem; font-weight:800; color:var(--gold-bright);">🎒 TAS:</span>
+                <div id="bag-slots" style="display:flex; gap:4px;"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast-msg">Takjil masuk ke tas!</div>
+
+    <!-- Banner Tutorial Interaktif Saat Main Level 1 -->
+    <div id="tutorial-banner">
+        <span class="tut-step-badge" id="tut-step-label">LANGKAH 1/4</span>
+        <div id="tutorial-text">Gunakan WASD / Panah (atau Analog di layar HP) untuk berjalan menuju Gerobak Gorengan!</div>
+    </div>
+
+    <!-- Kontrol Layar Sentuh (HP & Chromebook Touchscreen) -->
+    <div id="touch-controls">
+        <div id="joystick-zone">
+            <div id="joystick-knob"></div>
+        </div>
+        <button id="btn-touch-action">
+            <span>AKSI</span>
+            <span style="font-size:0.65rem; opacity:0.85;">BELI / SETOR</span>
+        </button>
+    </div>
+
+    <!-- ================= 1. TITLE SCREEN & TUTORIAL PEMBUKA ================= -->
+    <div id="screen-title" class="screen-overlay">
+        <div class="card-modal">
+            <div class="logo-container">
+                <img id="title-logo-render" src="logo_judul.png" alt="Jastip Takjil: 29 Hari Jelang Magrib" onerror="this.style.display='none'; document.getElementById('fallback-title').style.display='block';">
+                <h2 id="fallback-title" style="display:none; font-size:2rem;">🌙 JASTIP TAKJIL<br><span style="font-size:1rem; color:#34d399;">29 HARI JELANG MAGRIB</span></h2>
+            </div>
+
+            <p class="sub-text">Jadilah kurir jasa titip takjil andalan warga selama 29 hari Ramadhan! Pilih tingkat kesulitan permainan:</p>
+
+            <div class="diff-grid" id="difficulty-selector">
+                <button class="diff-btn" data-diff="easy">
+                    <span class="d-name" style="color:#6ee7b7;">🟢 MUDAH</span>
+                    <span class="d-desc">Tas 4 slot • Waktu longgar • NPC santai</span>
+                </button>
+                <button class="diff-btn selected" data-diff="medium">
+                    <span class="d-name" style="color:#fcd34d;">🟡 SEDANG</span>
+                    <span class="d-desc">Tas 3 slot • Order menanjak • Standar</span>
+                </button>
+                <button class="diff-btn" data-diff="hard">
+                    <span class="d-name" style="color:#fb923c;">🟠 SULIT</span>
+                    <span class="d-desc">Tas 3 slot • Order masif • Barang bisa tumpah</span>
+                </button>
+                <button class="diff-btn" data-diff="extreme">
+                    <span class="d-name" style="color:#f87171;">🔴 SANGAT SULIT</span>
+                    <span class="d-desc">Tas 2 slot • Mulai 17:00 • Kerumunan padat</span>
+                </button>
+            </div>
+
+            <!-- Tutorial Lengkap Bagian Depan (Opening) -->
+            <div class="opening-tutorial">
+                <h3>📖 Panduan Bermain (PC, Chromebook & HP)</h3>
+                <div class="tut-grid">
+                    <div class="tut-card">
+                        <strong>1. Gerak & Navigasi:</strong> Gunakan tombol <strong>WASD / Panah</strong> di keyboard, atau geser <strong>Analog Sentuh</strong> di layar HP/Chromebook.
+                    </div>
+                    <div class="tut-card">
+                        <strong>2. Beli di Gerobak:</strong> Dekati gerobak takjil yang sesuai daftar order, lalu tekan <strong>SPASI / Tombol AKSI</strong> untuk membungkus.
+                    </div>
+                    <div class="tut-card">
+                        <strong>3. Setor ke Pos Jastip:</strong> Kapasitas tas terbatas! Jika tas penuh (atau selesai belanja), bawa ke <strong>Pos Jastip</strong> berpayung hijau.
+                    </div>
+                    <div class="tut-card">
+                        <strong>4. Hindari Rintangan:</strong> Jangan tabrak kerumunan pembeli atau menginjak genangan air hujan agar tidak melambat sebelum jam <strong>18:00 Magrib</strong>!
+                    </div>
+                </div>
+            </div>
+
+            <div class="btn-row">
+                <button id="btn-open-map" class="btn-gold">PILIH HARI PUASA (1–29) ▶</button>
+                <button id="btn-open-shop-title" class="btn-emerald">🎒 TOKO UPGRADE</button>
+            </div>
+            <div style="margin-top:10px; font-size:0.74rem; color:#c4b5fd;" id="asset-load-info">Memuat aset visual pasar takjil...</div>
+        </div>
+    </div>
+
+    <!-- ================= 2. PETA 29 HARI PUASA ================= -->
+    <div id="screen-map" class="screen-overlay hidden">
+        <div class="card-modal">
+            <h2>🗓️ Kalender 29 Hari Ramadhan</h2>
+            <p class="sub-text" id="map-summary">Pilih hari puasa untuk mulai berburu takjil. Selesaikan setiap hari untuk membuka hari berikutnya!</p>
+            <div class="days-grid" id="days-grid"></div>
+            <div class="btn-row">
+                <button id="btn-map-back" class="btn-ghost">◀ Kembali ke Menu</button>
+                <button id="btn-map-shop" class="btn-emerald">🎒 Toko Upgrade (<span id="map-coin-text">0</span> Koin)</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= 3. PROLOG CERITA SEBELUM LEVEL ================= -->
+    <div id="screen-story" class="screen-overlay hidden">
+        <div class="card-modal" style="max-width:540px;">
+            <div style="font-size:0.8rem; color:var(--gold-bright); font-weight:800; letter-spacing:0.06em;" id="story-day-badge">HARI KE-1 RAMADHAN</div>
+            <h2 id="story-title">Awal Niat Jastip</h2>
+            <div class="story-box" id="story-content">
+                Sore pertama Ramadhan! Tetangga sebelah rumah menitip beberapa takjil hangat karena belum sempat ke pasar.
+            </div>
+            <div class="challenge-tag" id="story-challenge">🎯 Target: 2 Takjil • Pengenalan Rute Pasar</div>
+            <div class="btn-row">
+                <button id="btn-story-cancel" class="btn-ghost">◀ Batal</button>
+                <button id="btn-story-play" class="btn-gold">MULAI BERBURU TAKJIL ▶</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= 4. TOKO UPGRADE ================= -->
+    <div id="screen-shop" class="screen-overlay hidden">
+        <div class="card-modal">
+            <h2>🎒 Toko Perlengkapan Jastip</h2>
+            <p class="sub-text">Gunakan koin hasil jastip untuk memperbesar tas dan mempercepat langkah! Saldo: <strong style="color:var(--gold-bright);" id="shop-coin-display">0 Koin</strong></p>
+            <div class="shop-grid" id="shop-items-container"></div>
+            <button id="btn-shop-close" class="btn-gold" style="max-width:260px;">SELESAI & KEMBALI</button>
+        </div>
+    </div>
+
+    <!-- ================= 5. HASIL HARI (MENANG / KALAH) ================= -->
+    <div id="screen-result" class="screen-overlay hidden">
+        <div class="card-modal" style="max-width:540px;">
+            <div style="font-size:0.82rem; font-weight:800; color:var(--gold-bright);" id="res-badge">🕌 ALHAMDULILLAH</div>
+            <h2 id="res-title">Hari ke-1 Tuntas!</h2>
+            <p class="sub-text" id="res-desc">Semua pesanan warga berhasil diantar ke Pos Jastip sebelum Azan Magrib.</p>
+            <div style="background:rgba(0,0,0,0.32); border-radius:14px; padding:14px; margin-bottom:16px;">
+                <div style="font-size:1.5rem; margin-bottom:4px;" id="res-stars">⭐⭐⭐</div>
+                <div style="font-family:'Fredoka',cursive; font-size:1.45rem; color:var(--gold-bright);" id="res-score">+0 Poin</div>
+                <div style="font-size:0.85rem; color:#6ee7b7; margin-top:4px;" id="res-coins">Komisi Didapat: +0 Koin</div>
+            </div>
+            <div class="btn-row">
+                <button id="btn-res-retry" class="btn-ghost">↻ Ulangi Hari</button>
+                <button id="btn-res-shop" class="btn-emerald">🎒 Upgrade</button>
+                <button id="btn-res-next" class="btn-gold">Hari Berikutnya ▶</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= 6. ENDING KEMENANGAN MALAM HARI RAYA ================= -->
+    <div id="screen-ending" class="screen-overlay hidden">
+        <div class="card-modal" style="max-width:600px;">
+            <div style="font-size:0.82rem; font-weight:800; color:#6ee7b7; letter-spacing:0.08em;">🌙 SELAMAT HARI RAYA IDUL FITRI</div>
+            <h2>Misi 29 Hari Ramadhan Tuntas!</h2>
+            <div class="ending-art">
+                <img src="ending_lebaran.png" alt="Perayaan Malam Hari Raya" onerror="this.parentElement.style.display='none';">
+            </div>
+            <p class="sub-text" id="ending-story">
+                Takbir kemenangan berkumandang syahdu di seluruh kampung! Berkat kegigihanmu selama 29 hari berburu takjil, seluruh warga dapat berbuka puasa dengan bahagia dan kini merayakan malam Hari Raya bersama-sama.
+            </p>
+            <div style="background:rgba(0,0,0,0.35); border:1.5px solid var(--gold); border-radius:14px; padding:12px; margin-bottom:14px;">
+                <div style="font-family:'Fredoka',cursive; font-size:1.4rem; color:var(--gold-bright);" id="ending-total-score">Total Skor: 0</div>
+                <div style="font-size:0.86rem; color:#a7f3d0; margin-top:3px;" id="ending-stars-rank">Bintang Terkumpul: 0/87 • Gelar: Legenda Jastip</div>
+            </div>
+            <div class="btn-row">
+                <button id="btn-ending-map" class="btn-gold">KEMBALI KE KALENDER RAMADHAN</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+/**
+ * ============================================================================
+ * 1. DATA CERITA & KONFIGURASI 29 LEVEL (HARI 1 - HARI 29)
+ * ============================================================================
+ */
+const DAYS_DATA = [
+    { day: 1,  title: "Awal Niat Jastip", story: "Sore pertama Ramadhan! Tetangga sebelah rumah baru pulang kerja dan menitip takjil hangat karena belum sempat ke pasar. Ini debut pertamamu membuka jasa titip!", tag: "Tutorial Interaktif • Pengenalan Rute Pasar", special: null },
+    { day: 2,  title: "Viral di Grup WA Kompleks", story: "Kabar kecekatanmu kemarin langsung menyebar di grup WhatsApp warga! Sore ini pesanan membeludak berkali lipat. Tas kecilmu jelas tidak muat sekali angkut!", tag: "Lonjakan Order • Wajib Bolak-Balik Pos Jastip", special: "surge" },
+    { day: 3,  title: "Gerobak Pindah Lapak", story: "Waduh! Saluran air di ujung gang sedang diperbaiki sehingga pedagang menggeser posisi gerobak mereka. Perhatikan ikon menu di atas tiap gerobak!", tag: "Tata Letak Gerobak Berubah", special: "shuffle_carts" },
+    { day: 4,  title: "Ngabuburit Anak Sekolah", story: "Jam pulang sekolah bertepatan dengan waktu ngabuburit. Rombongan pelajar dan warga tumpah ruah menyusuri jalanan pasar.", tag: "Kerumunan Pejalan Kaki Meningkat", special: "crowd" },
+    { day: 5,  title: "Gerimis Sore di Pasar", story: "Langit mendung sejak Ashar dan gerimis baru saja reda. Aspal pasar menyisakan genangan air licin—hati-hati terpeleset saat berlari!", tag: "Tantangan: Jalanan Licin & Genangan Air", special: "rain" },
+    { day: 6,  title: "Titipan Ibu-Ibu Pengajian", story: "Majelis taklim ibu-ibu mengadakan buka bersama di musala dan memesan aneka kolak serta kurma dalam jumlah besar.", tag: "Borongan Kolak & Kurma", special: "bulk" },
+    { day: 7,  title: "Akhir Pekan Pertama", story: "Malam Minggu pertama Ramadhan! Banyak keluarga turun berbelanja bersama sehingga lorong pasar penuh pembeli lalu-lalang.", tag: "Pasar Ramai Akhir Pekan", special: "crowd" },
+    { day: 8,  title: "Demam Es Buah Segar", story: "Cuaca siang tadi terik menyengat. Menjelang sore, hampir semua pelanggan kompak memesan Es Buah dingin sampai antrean mengular!", tag: "Antrean Gerobak Lebih Lama", special: "slow_queue" },
+    { day: 9,  title: "Becak Parkir di Tepi Jalan", story: "Beberapa tukang becak memarkirkan becaknya di sisi jalan menunggu penumpang pulang belanja, membuat ruang gerak semakin sempit.", tag: "Rintangan Becak Parkir", special: "obstacles" },
+    { day: 10, title: "Sepuluh Hari Pertama Tuntas", story: "Tak terasa sudah sepuluh hari berpuasa! Pelanggan setiamu memberi pesanan besar sekaligus menjanjikan komisi koin ekstra.", tag: "Target Besar • Bonus Koin +25%", special: "bonus_coin" },
+    { day: 11, title: "Mendung Tebal Jelang Magrib", story: "Angin kencang bertiup membawa rintik hujan lagi. Genangan air kembali muncul dan warga berjalan lebih tergesa-gesa.", tag: "Hujan Sore + Pengunjung Tergesa-gesa", special: "rain" },
+    { day: 12, title: "Reuni Buka Bersama Alumni", story: "Sebuah kafe kecil kehabisan stok takjil untuk acara buka bersama alumni dan meminta bantuanmu memborong dari pasar!", tag: "Order Campuran Volume Tinggi", special: "bulk" },
+    { day: 13, title: "Penertiban Jalur Pasar", story: "Petugas pasar memasang pembatas jalan di tengah jalur agar arus belanja tertib. Kamu harus memutar melewati rintangan!", tag: "Rintangan Pembatas Jalan", special: "obstacles" },
+    { day: 14, title: "Jumat Berkah Ramadhan", story: "Banyak donatur memesan paket takjil lengkap untuk dibagikan gratis menjelang Magrib. Semangat berbagi membuat pasar super sibuk!", tag: "Paket Lengkap Semua Menu", special: "bulk" },
+    { day: 15, title: "Malam Nuzulul Qur'an", story: "Peringatan Nuzulul Qur'an membuat masjid dan pasar dipadati jamaah sejak sore. Ujian kelincahan di tengah pasar tumpah!", tag: "Event Spesial: Pasar Tumpah!", special: "pasar_tumpah" },
+    { day: 16, title: "Stok Kurma Laris Manis", story: "Permintaan kurma melonjak tajam. Pedagang memindahkan posisi gerobak ke sisi lain pasar agar antrean tidak menumpuk.", tag: "Rotasi Posisi Lapak", special: "shuffle_carts" },
+    { day: 17, title: "Bangun Kesiangan!", story: "Waduh, kamu baru terbangun setelah tidur sore! Waktu menuju Azan Magrib terasa jauh lebih singkat dari biasanya!", tag: "Waktu Lebih Singkat (-10 Detik)", special: "rush_time" },
+    { day: 18, title: "Hujan Sore & Jalan Sempit", story: "Hujan sore mengguyur jalanan pasar di saat becak-becak berteduh di pinggir jalan. Waspadai genangan air dan rintangan!", tag: "Genangan Air + Becak Parkir", special: "rain_obstacles" },
+    { day: 19, title: "Pesanan Mendadak Pak RT", story: "Pak RT mendadak mengadakan rapat warga sambil berbuka dan menitip takjil tambahan di tengah perjalananmu!", tag: "Flash Order di Tengah Jalan!", special: "flash_order" },
+    { day: 20, title: "Memasuki 10 Malam Terakhir", story: "Ramadhan memasuki fase puncak. Warga mulai sibuk menyiapkan iktikaf dan mengandalkan jasamu untuk urusan berbuka.", tag: "Eskalasi Order Fase Akhir", special: "bulk" },
+    { day: 21, title: "Tradisi Malam Ganjil", story: "Malam ganjil pertama di sepuluh hari terakhir! Warga berbondong-bondong membeli kolak dan kurma sebelum ke masjid.", tag: "Kerumunan Padat + Antrean Ramai", special: "crowd" },
+    { day: 22, title: "Pasar Kaget Akhir Pekan", story: "Becak pembawa belanjaan kebutuhan Lebaran berjejer di tepi jalan, bercampur dengan pemburu takjil sore.", tag: "Banyak Becak & Pembatas Jalan", special: "obstacles" },
+    { day: 23, title: "Selera Keluarga Beragam", story: "Setiap anggota keluarga pelangganmu punya selera berbeda, membuat daftar titipan kali ini menuntut manajemen tas yang cermat.", tag: "Kombinasi 4 Menu Beragam", special: "shuffle_carts" },
+    { day: 24, title: "Order Susulan Jelang Azan", story: "Baru saja pesanan hampir beres, notifikasi HP berbunyi nyaring membawa titipan susulan dari tetangga yang terjebak macet!", tag: "Flash Order + Bonus Koin", special: "flash_order" },
+    { day: 25, title: "Hujan Berkah Malam Ganjil", story: "Gerimis membasahi aspal pasar di hari ke-25. Hanya kurir dengan refleks tajam dan sepatu tangguh yang mampu menembusnya!", tag: "Hujan Deras + Kerumunan Padat", special: "rain" },
+    { day: 26, title: "Borongan Buka Bersama Akbar", story: "Karang taruna kampung menggelar buka bersama akbar. Seluruh gerobak bekerja ekstra cepat namun jumlah pesanan sangat masif!", tag: "Target Volume Masif", special: "bulk" },
+    { day: 27, title: "Puncak Keramaian Malam ke-27", story: "Pasar sore hari ke-27 penuh sesak hingga nyaris tak ada celah! Semua orang berpacu dengan waktu sebelum bedug Magrib ditabuh.", tag: "Pasar Tumpah + Rintangan Jalan", special: "pasar_tumpah" },
+    { day: 28, title: "Persiapan Pulang Kampung", story: "Banyak perantau bersiap mudik besok pagi dan ingin menikmati takjil favorit pasar ini untuk terakhir kalinya tahun ini.", tag: "Kecepatan Tinggi + Waktu Mepet", special: "rush_time" },
+    { day: 29, title: "Hari Terakhir Puasa: Misi Puncak!", story: "Hari ke-29 Ramadhan! Gema takbir kemenangan sudah di depan mata. Selesaikan pengiriman takjil terbesar tahun ini sebelum bedug Magrib terakhir!", tag: "FINAL BOSS: Semua Rintangan & Order Puncak!", special: "final_boss" }
+];
+
+const DIFFICULTIES = {
+    easy:    { label: "MUDAH",       baseBag: 4, maxBag: 7, startMin: 16*60+30, duration: 90, buyTime: 0.55, npcCount: 5,  npcSpeed: 65,  slowDur: 0.6, dropOnHit: false, orderMult: 0.75, priceMult: 0.85, coinMult: 1.2 },
+    medium:  { label: "SEDANG",      baseBag: 3, maxBag: 6, startMin: 16*60+40, duration: 80, buyTime: 0.85, npcCount: 8,  npcSpeed: 85,  slowDur: 1.0, dropOnHit: false, orderMult: 1.0,  priceMult: 1.0,  coinMult: 1.0 },
+    hard:    { label: "SULIT",       baseBag: 3, maxBag: 5, startMin: 16*60+50, duration: 72, buyTime: 1.15, npcCount: 12, npcSpeed: 105, slowDur: 1.3, dropOnHit: true,  orderMult: 1.3,  priceMult: 1.25, coinMult: 1.15 },
+    extreme: { label: "SANGAT SULIT",baseBag: 2, maxBag: 4, startMin: 17*60+0,  duration: 64, buyTime: 1.40, npcCount: 16, npcSpeed: 125, slowDur: 1.6, dropOnHit: true,  orderMult: 1.6,  priceMult: 1.5,  coinMult: 1.35 }
+};
+
+/**
+ * ============================================================================
+ * 2. KONFIGURASI SPRITE SHEET & SMART TRANSPARENCY PROCESSOR
+ * ============================================================================
+ */
+const SPRITE_RATIOS = {
+    main: {
+        player: {
+            down:  [{rx:0.032,ry:0.035,rw:0.095,rh:0.135},{rx:0.156,ry:0.035,rw:0.095,rh:0.135},{rx:0.281,ry:0.035,rw:0.095,rh:0.135},{rx:0.405,ry:0.035,rw:0.095,rh:0.135}],
+            up:    [{rx:0.032,ry:0.195,rw:0.095,rh:0.135},{rx:0.156,ry:0.195,rw:0.095,rh:0.135},{rx:0.281,ry:0.195,rw:0.095,rh:0.135},{rx:0.405,ry:0.195,rw:0.095,rh:0.135}],
+            right: [{rx:0.032,ry:0.355,rw:0.095,rh:0.135},{rx:0.156,ry:0.355,rw:0.095,rh:0.135},{rx:0.281,ry:0.355,rw:0.095,rh:0.135},{rx:0.405,ry:0.355,rw:0.095,rh:0.135}],
+            left:  [{rx:0.032,ry:0.515,rw:0.095,rh:0.135},{rx:0.156,ry:0.515,rw:0.095,rh:0.135},{rx:0.281,ry:0.515,rw:0.095,rh:0.135},{rx:0.405,ry:0.515,rw:0.095,rh:0.135}]
+        },
+        carts: {
+            gorengan: { rx: 0.505, ry: 0.025, rw: 0.158, rh: 0.155 },
+            es_buah:  { rx: 0.668, ry: 0.025, rw: 0.160, rh: 0.155 },
+            kolak:    { rx: 0.832, ry: 0.025, rw: 0.158, rh: 0.155 }
+        },
+        items: {
+            gorengan: { rx: 0.515, ry: 0.202, rw: 0.105, rh: 0.075, name: 'Gorengan' },
+            kolak:    { rx: 0.515, ry: 0.295, rw: 0.105, rh: 0.085, name: 'Kolak' },
+            es_buah:  { rx: 0.752, ry: 0.285, rw: 0.090, rh: 0.098, name: 'Es Buah' },
+            kurma:    { rx: 0.745, ry: 0.398, rw: 0.105, rh: 0.080, name: 'Kurma' }
+        },
+        pairs: [
+            { rx: 0.508, ry: 0.625, rw: 0.115, rh: 0.118 },
+            { rx: 0.628, ry: 0.625, rw: 0.115, rh: 0.118 },
+            { rx: 0.748, ry: 0.625, rw: 0.115, rh: 0.118 },
+            { rx: 0.868, ry: 0.625, rw: 0.115, rh: 0.118 }
+        ]
+    },
+    props: {
+        // Grid 4x4 pada takjil_prop.png
+        motor_left:  { rx: 0.03, ry: 0.04, rw: 0.20, rh: 0.20 },
+        motor_right: { rx: 0.27, ry: 0.04, rw: 0.20, rh: 0.20 },
+        pos_jastip:  { rx: 0.51, ry: 0.03, rw: 0.23, rh: 0.22 },
+        gapura:      { rx: 0.76, ry: 0.03, rw: 0.22, rh: 0.22 },
+        puddle:      { rx: 0.03, ry: 0.31, rw: 0.20, rh: 0.14 },
+        barrier:     { rx: 0.28, ry: 0.29, rw: 0.19, rh: 0.18 },
+        becak:       { rx: 0.51, ry: 0.28, rw: 0.22, rh: 0.20 },
+        orb:         { rx: 0.77, ry: 0.29, rw: 0.18, rh: 0.18 },
+        bag_1:       { rx: 0.05, ry: 0.53, rw: 0.16, rh: 0.19 },
+        bag_2:       { rx: 0.28, ry: 0.54, rw: 0.18, rh: 0.18 },
+        bag_3:       { rx: 0.52, ry: 0.53, rw: 0.19, rh: 0.20 },
+        shoe:        { rx: 0.77, ry: 0.54, rw: 0.18, rh: 0.18 },
+        coin:        { rx: 0.05, ry: 0.79, rw: 0.16, rh: 0.16 },
+        star:        { rx: 0.29, ry: 0.79, rw: 0.16, rh: 0.16 },
+        heart:       { rx: 0.54, ry: 0.79, rw: 0.16, rh: 0.16 },
+        bedug:       { rx: 0.77, ry: 0.78, rw: 0.18, rh: 0.18 }
+    },
+    npc: {
+        // 6 baris x 4 kolom pada takjil_npc.png
+        elder_down:  [{rx:0.17,ry:0.03,rw:0.11,rh:0.14},{rx:0.35,ry:0.03,rw:0.11,rh:0.14},{rx:0.53,ry:0.03,rw:0.11,rh:0.14},{rx:0.71,ry:0.03,rw:0.11,rh:0.14}],
+        elder_right: [{rx:0.17,ry:0.19,rw:0.11,rh:0.14},{rx:0.35,ry:0.19,rw:0.11,rh:0.14},{rx:0.53,ry:0.19,rw:0.11,rh:0.14},{rx:0.71,ry:0.19,rw:0.11,rh:0.14}],
+        mom_down:    [{rx:0.17,ry:0.35,rw:0.11,rh:0.14},{rx:0.35,ry:0.35,rw:0.11,rh:0.14},{rx:0.53,ry:0.35,rw:0.11,rh:0.14},{rx:0.71,ry:0.35,rw:0.11,rh:0.14}],
+        mom_left:    [{rx:0.17,ry:0.51,rw:0.11,rh:0.14},{rx:0.35,ry:0.51,rw:0.11,rh:0.14},{rx:0.53,ry:0.51,rw:0.11,rh:0.14},{rx:0.71,ry:0.51,rw:0.11,rh:0.14}],
+        boy_up:      [{rx:0.17,ry:0.67,rw:0.11,rh:0.14},{rx:0.35,ry:0.67,rw:0.11,rh:0.14},{rx:0.53,ry:0.67,rw:0.11,rh:0.14},{rx:0.71,ry:0.67,rw:0.11,rh:0.14}],
+        girl_right:  [{rx:0.17,ry:0.83,rw:0.11,rh:0.14},{rx:0.35,ry:0.83,rw:0.11,rh:0.14},{rx:0.53,ry:0.83,rw:0.11,rh:0.14},{rx:0.71,ry:0.83,rw:0.11,rh:0.14}]
+    }
+};
+
+const sheets = {
+    main:  { canvas: null, ready: false, w: 1024, h: 1024 },
+    props: { canvas: null, ready: false, w: 1024, h: 1024 },
+    npc:   { canvas: null, ready: false, w: 1024, h: 1024 }
+};
+
+function cleanSpriteSheet(imgEl, sheetKey) {
+    const w = imgEl.naturalWidth || imgEl.width;
+    const h = imgEl.naturalHeight || imgEl.height;
+    const off = document.createElement('canvas');
+    off.width = w;
+    off.height = h;
+    const octx = off.getContext('2d');
+    octx.drawImage(imgEl, 0, 0);
+
+    try {
+        const imgData = octx.getImageData(0, 0, w, h);
+        const data = imgData.data;
+        // Cek apakah sudut kiri atas berwarna putih solid (bukan transparan)
+        if (data[3] > 200 && data[0] > 238 && data[1] > 238 && data[2] > 238) {
+            const visited = new Uint8Array(w * h);
+            const stack = [];
+            const isWhite = (idx) => {
+                const p = idx * 4;
+                return data[p + 3] > 0 && data[p] > 238 && data[p + 1] > 238 && data[p + 2] > 238;
+            };
+            for (let x = 0; x < w; x++) { stack.push(x); stack.push((h - 1) * w + x); }
+            for (let y = 0; y < h; y++) { stack.push(y * w); stack.push(y * w + (w - 1)); }
+
+            while (stack.length > 0) {
+                const idx = stack.pop();
+                if (visited[idx]) continue;
+                visited[idx] = 1;
+                if (!isWhite(idx)) continue;
+                data[idx * 4 + 3] = 0;
+                const x = idx % w;
+                const y = (idx - x) / w;
+                if (x > 0 && !visited[idx - 1]) stack.push(idx - 1);
+                if (x < w - 1 && !visited[idx + 1]) stack.push(idx + 1);
+                if (y > 0 && !visited[idx - w]) stack.push(idx - w);
+                if (y < h - 1 && !visited[idx + w]) stack.push(idx + w);
+            }
+            octx.putImageData(imgData, 0, 0);
+        }
+    } catch (e) {
+        // Jika dibuka langsung lewat file:// lokal tanpa server, gunakan gambar langsung
+    }
+
+    sheets[sheetKey].canvas = off;
+    sheets[sheetKey].ready = true;
+    sheets[sheetKey].w = w;
+    sheets[sheetKey].h = h;
+    updateAssetStatusText();
+}
+
+function updateAssetStatusText() {
+    const loadedCount = [sheets.main.ready, sheets.props.ready, sheets.npc.ready].filter(Boolean).length;
+    const el = document.getElementById('asset-load-info');
+    if (el) {
+        el.textContent = loadedCount === 3
+            ? "✅ Seluruh Sprite Sheet (Karakter, Gerobak, Properti & NPC) Siap!"
+            : `Memuat aset visual (${loadedCount}/3 siap)...`;
+        if (loadedCount === 3) el.style.color = '#6ee7b7';
+    }
+}
+
+function drawSprite(ctx, sheetKey, ratioRect, dx, dy, maxW, maxH, alignBottom = true, flipX = false) {
+    const s = sheets[sheetKey];
+    if (!s || !s.ready || !s.canvas || !ratioRect) return;
+
+    const sx = Math.round(ratioRect.rx * s.w);
+    const sy = Math.round(ratioRect.ry * s.h);
+    const sw = Math.round(ratioRect.rw * s.w);
+    const sh = Math.round(ratioRect.rh * s.h);
+
+    const scale = Math.min(maxW / sw, maxH / sh);
+    const dw = sw * scale;
+    const dh = sh * scale;
+    const ox = dx + (maxW - dw) / 2;
+    const oy = alignBottom ? (dy + maxH - dh) : (dy + (maxH - dh) / 2);
+
+    ctx.save();
+    if (flipX) {
+        ctx.translate(ox + dw, oy);
+        ctx.scale(-1, 1);
+        ctx.drawImage(s.canvas, sx, sy, sw, sh, 0, 0, dw, dh);
+    } else {
+        ctx.drawImage(s.canvas, sx, sy, sw, sh, ox, oy, dw, dh);
+    }
+    ctx.restore();
+}
+
+// Binding onload gambar
+['main', 'props', 'npc'].forEach(key => {
+    const idMap = { main: 'img-sprites', props: 'img-props', npc: 'img-npc' };
+    const el = document.getElementById(idMap[key]);
+    el.onload = () => cleanSpriteSheet(el, key);
+    if (el.complete && el.naturalWidth > 0) cleanSpriteSheet(el, key);
+});
+
+/**
+ * ============================================================================
+ * 3. WEB AUDIO API (EFEK SUARA SINTETIS)
+ * ============================================================================
+ */
+class AudioEngine {
+    constructor() { this.ctx = null; }
+    init() {
+        if (!this.ctx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            this.ctx = new AC();
+        }
+        if (this.ctx.state === 'suspended') this.ctx.resume();
+    }
+    playTone(freqs, type = 'sine', dur = 0.25, vol = 0.2) {
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        freqs.forEach((f, i) => {
+            const osc = this.ctx.createOscillator();
+            const g = this.ctx.createGain();
+            osc.type = type;
+            const t = now + i * 0.09;
+            osc.frequency.setValueAtTime(f, t);
+            g.gain.setValueAtTime(vol, t);
+            g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+            osc.connect(g); g.connect(this.ctx.destination);
+            osc.start(t); osc.stop(t + dur);
+        });
+    }
+    coin()    { this.playTone([987, 1318], 'sine', 0.28, 0.22); }
+    deliver() { this.playTone([523, 659, 784, 1046], 'triangle', 0.35, 0.24); }
+    bump()    { this.playTone([150, 75], 'sawtooth', 0.18, 0.18); }
+    powerup() { this.playTone([660, 880, 1174], 'sine', 0.3, 0.2); }
+    bedug(win) {
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(105, now);
+        osc.frequency.exponentialRampToValueAtTime(40, now + 1.0);
+        g.gain.setValueAtTime(0.45, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 1.15);
+        osc.connect(g); g.connect(this.ctx.destination);
+        osc.start(now); osc.stop(now + 1.15);
+
+        if (win) this.playTone([523, 659, 784, 1046], 'triangle', 0.45, 0.18);
+        else this.playTone([392, 349, 329, 261], 'triangle', 0.45, 0.18);
+    }
+}
+const sfx = new AudioEngine();
+
+/**
+ * ============================================================================
+ * 4. SAVE SYSTEM (LOCALSTORAGE PER TINGKAT KESULITAN)
+ * ============================================================================
+ */
+const SAVE_KEY = 'jastip_takjil_save_v2';
+let saveData = {
+    selectedDiff: 'medium',
+    profiles: {
+        easy:    { unlockedDay: 1, stars: {}, coins: 0, totalScore: 0, bagLv: 0, shoeLv: 0, whistleLv: 0 },
+        medium:  { unlockedDay: 1, stars: {}, coins: 0, totalScore: 0, bagLv: 0, shoeLv: 0, whistleLv: 0 },
+        hard:    { unlockedDay: 1, stars: {}, coins: 0, totalScore: 0, bagLv: 0, shoeLv: 0, whistleLv: 0 },
+        extreme: { unlockedDay: 1, stars: {}, coins: 0, totalScore: 0, bagLv: 0, shoeLv: 0, whistleLv: 0 }
+    }
+};
+
+function loadSave() {
+    try {
+        const raw = localStorage.getItem(SAVE_KEY);
+        if (raw) {
+            const parsed = JSON.parse(raw);
+            saveData = { ...saveData, ...parsed };
+        }
+    } catch (e) {}
+}
+function persistSave() {
+    try { localStorage.setItem(SAVE_KEY, JSON.stringify(saveData)); } catch (e) {}
+}
+loadSave();
+
+function getProfile() {
+    return saveData.profiles[saveData.selectedDiff];
+}
+
+/**
+ * ============================================================================
+ * 5. ENGINE GAME UTAMA & LOGIKA 29 HARI
+ * ============================================================================
+ */
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+const WORLD_W = 1040;
+const WORLD_H = 700;
+canvas.width = WORLD_W;
+canvas.height = WORLD_H;
+
+const state = {
+    screen: 'TITLE', // TITLE | MAP | STORY | SHOP | PLAYING | RESULT | ENDING
+    currentDay: 1,
+    virtualMinutes: 990,
+    endMinutes: 1080,
+    timeScale: 1.0,
+    score: 0,
+    earnedCoins: 0,
+    orders: [],      // [{key, name, target, delivered}]
+    bag: [],         // ['gorengan', 'kolak', ...]
+    stalls: [],
+    dropoff: { x: 455, y: 540, w: 130, h: 110 },
+    npcs: [],
+    obstacles: [],   // {type: 'puddle'|'becak'|'barrier', x, y, w, h}
+    powerups: [],    // {type: 'speed'|'time', x, y, w, h, life}
+    floatingTexts: [],
+    flashOrderDone: false,
+    tutStep: 0,      // 0 = nonaktif, 1..4 = tutorial interaktif hari 1
+    lastTime: 0
+};
+
+const player = {
+    x: 490,
+    y: 440,
+    w: 54,
+    h: 72,
+    dir: 'down',
+    frame: 0,
+    animTimer: 0,
+    slowTimer: 0,
+    slipTimer: 0,
+    slipVx: 0,
+    slipVy: 0,
+    speedBoostTimer: 0,
+    actionTarget: null, // stall atau dropoff
+    actionProgress: 0,
+    actionDuration: 0.8
+};
+
+function getBagCapacity() {
+    const diff = DIFFICULTIES[saveData.selectedDiff];
+    const prof = getProfile();
+    return Math.min(diff.maxBag, diff.baseBag + prof.bagLv);
+}
+
+function getPlayerSpeed() {
+    const prof = getProfile();
+    let spd = 230 + prof.shoeLv * 28;
+    if (player.speedBoostTimer > 0) spd *= 1.45;
+    if (player.slowTimer > 0) spd *= 0.42;
+    return spd;
+}
+
+function getBuyDuration() {
+    const diff = DIFFICULTIES[saveData.selectedDiff];
+    const prof = getProfile();
+    const dayCfg = DAYS_DATA[state.currentDay - 1];
+    let dur = diff.buyTime * Math.pow(0.85, prof.whistleLv);
+    if (dayCfg.special === 'slow_queue') dur *= 1.25;
+    return Math.max(0.3, dur);
+}
+
+// Bangun arena pasar sesuai nomor hari (1-29) & tingkat kesulitan
+function setupLevel(dayNum) {
+    state.currentDay = dayNum;
+    const diff = DIFFICULTIES[saveData.selectedDiff];
+    const dayCfg = DAYS_DATA[dayNum - 1];
+
+    state.score = 0;
+    state.earnedCoins = 0;
+    state.bag = [];
+    state.floatingTexts = [];
+    state.flashOrderDone = false;
+    state.powerups = [];
+
+    // Waktu mulai & durasi
+    let durationSec = diff.duration;
+    if (dayCfg.special === 'rush_time' || dayCfg.special === 'final_boss') durationSec -= 10;
+    const startMin = diff.startMin;
+    state.virtualMinutes = startMin;
+    state.endMinutes = 18 * 60;
+    state.timeScale = (state.endMinutes - startMin) / durationSec;
+
+    // Posisi pemain & Pos Jastip
+    player.x = 490;
+    player.y = 435;
+    player.dir = 'down';
+    player.slowTimer = 0;
+    player.slipTimer = 0;
+    player.speedBoostTimer = 0;
+    player.actionTarget = null;
+    player.actionProgress = 0;
+
+    // Tutorial interaktif aktif khusus di Hari ke-1
+    state.tutStep = (dayNum === 1) ? 1 : 0;
+    updateTutorialBanner();
+
+    // Posisi 3 Gerobak (diacak jika hari rotasi lapak)
+    const cartDefs = [
+        { id: 'c_gorengan', cartKey: 'gorengan', sells: ['gorengan'] },
+        { id: 'c_kolak',    cartKey: 'kolak',    sells: ['kolak', 'kurma'] },
+        { id: 'c_es',       cartKey: 'es_buah',  sells: ['es_buah'] }
+    ];
+    if (dayCfg.special === 'shuffle_carts' || dayCfg.special === 'final_boss') {
+        cartDefs.sort(() => Math.random() - 0.5);
+    }
+    const slotCoords = [
+        { x: 115, y: 120 },
+        { x: 445, y: 120 },
+        { x: 775, y: 120 }
+    ];
+    state.stalls = cartDefs.map((c, idx) => ({
+        ...c,
+        x: slotCoords[idx].x,
+        y: slotCoords[idx].y,
+        w: 150,
+        h: 140
+    }));
+
+    // Generate Target Pesanan Berdasarkan Hari & Kesulitan
+    // Hari 1: 1-3 item (1 trip), Hari 2+: melonjak drastis agar wajib bolak-balik!
+    let totalItemsNeeded = 2;
+    if (dayNum === 1) {
+        totalItemsNeeded = (saveData.selectedDiff === 'easy' || saveData.selectedDiff === 'medium') ? 2 : 3;
+    } else {
+        // Mulai hari 2 langsung menantang (contoh Sedang: 8 item, Sulit: 10, Sangat Sulit: 12)
+        const baseProgression = 6 + Math.floor((dayNum - 2) * 0.65);
+        totalItemsNeeded = Math.max(5, Math.round(baseProgression * diff.orderMult));
+        if (dayCfg.special === 'bulk' || dayCfg.special === 'final_boss') totalItemsNeeded += 3;
+    }
+
+    const allKeys = ['gorengan', 'kolak', 'es_buah', 'kurma'];
+    const numTypes = dayNum === 1 ? 2 : Math.min(4, 2 + Math.floor(dayNum / 4));
+    const chosenKeys = [...allKeys].sort(() => Math.random() - 0.5).slice(0, numTypes);
+
+    // Distribusikan jumlah item ke menu terpilih
+    const orderMap = {};
+    chosenKeys.forEach(k => orderMap[k] = 1);
+    let rem = Math.max(0, totalItemsNeeded - chosenKeys.length);
+    while (rem > 0) {
+        const pick = chosenKeys[Math.floor(Math.random() * chosenKeys.length)];
+        orderMap[pick]++;
+        rem--;
+    }
+
+    state.orders = chosenKeys.map(k => ({
+        key: k,
+        name: SPRITE_RATIOS.main.items[k].name,
+        target: orderMap[k],
+        delivered: 0
+    }));
+
+    // Rintangan Jalan (Genangan Air, Becak, Pembatas Jalan)
+    state.obstacles = [];
+    const sp = dayCfg.special;
+    if (sp === 'rain' || sp === 'rain_obstacles' || sp === 'final_boss') {
+        state.obstacles.push(
+            { type: 'puddle', x: 260, y: 340, w: 95, h: 55 },
+            { type: 'puddle', x: 670, y: 380, w: 95, h: 55 },
+            { type: 'puddle', x: 470, y: 310, w: 90, h: 50 }
+        );
+    }
+    if (sp === 'obstacles' || sp === 'rain_obstacles' || sp === 'pasar_tumpah' || sp === 'final_boss') {
+        state.obstacles.push(
+            { type: 'becak',   x: 130, y: 470, w: 105, h: 85 },
+            { type: 'becak',   x: 805, y: 460, w: 105, h: 85 },
+            { type: 'barrier', x: 330, y: 410, w: 85,  h: 65 },
+            { type: 'barrier', x: 625, y: 410, w: 85,  h: 65 }
+        );
+    }
+
+    // Spawn Kerumunan Pembeli (NPC Solo Animasi 4-Frame + Pasangan)
+    state.npcs = [];
+    let count = diff.npcCount + Math.floor(dayNum * 0.25);
+    if (sp === 'crowd' || sp === 'pasar_tumpah' || sp === 'final_boss') count += 5;
+    if (dayNum === 1) count = 2; // Hari 1 sepi agar nyaman belajar
+
+    const soloTypes = [
+        { right: 'elder_right', left: 'elder_right', flipLeft: true },
+        { right: 'mom_left',    left: 'mom_left',    flipRight: true },
+        { right: 'girl_right',  left: 'girl_right',  flipLeft: true }
+    ];
+
+    for (let i = 0; i < count; i++) {
+        const isPair = (i % 4 === 3);
+        const laneY = 275 + ((i * 53) % 230);
+        const dirRight = (i % 2 === 0);
+        const spd = (diff.npcSpeed + (i % 3) * 14) * (dirRight ? 1 : -1);
+        const soloCfg = soloTypes[i % soloTypes.length];
+
+        state.npcs.push({
+            isPair,
+            soloCfg,
+            pairIdx: i % SPRITE_RATIOS.main.pairs.length,
+            x: 120 + ((i * 137) % 780),
+            y: laneY,
+            w: isPair ? 66 : 48,
+            h: isPair ? 70 : 68,
+            vx: spd,
+            animTimer: Math.random() * 0.3,
+            frame: i % 4
+        });
+    }
+
+    renderOrderHUD();
+    renderBagHUD();
+    updateTopHUD();
+}
+
+/**
+ * ============================================================================
+ * 6. LOGIKA INTERAKSI (GEROBAK <-> TAS <-> POS JASTIP)
+ * ============================================================================
+ */
+function getInteractableTarget() {
+    const px = player.x + player.w / 2;
+    const py = player.y + player.h / 2;
+
+    // Cek jarak ke Pos Jastip (jika tas berisi barang)
+    if (state.bag.length > 0) {
+        const dx = (state.dropoff.x + state.dropoff.w / 2) - px;
+        const dy = (state.dropoff.y + state.dropoff.h / 2) - py;
+        if (Math.hypot(dx, dy) < 115) {
+            return { kind: 'dropoff', obj: state.dropoff };
+        }
+    }
+
+    // Cek jarak ke Gerobak Takjil
+    for (const stall of state.stalls) {
+        const sx = stall.x + stall.w / 2;
+        const sy = stall.y + stall.h;
+        if (Math.hypot(px - sx, py - sy) < 105) {
+            return { kind: 'stall', obj: stall };
+        }
+    }
+
+    return null;
+}
+
+function getNeededItemFromStall(stall) {
+    // Hitung jumlah yang sudah disetor + yang sedang ada di dalam tas
+    for (const key of stall.sells) {
+        const ord = state.orders.find(o => o.key === key);
+        if (!ord) continue;
+        const inBagCount = state.bag.filter(b => b === key).length;
+        if (ord.delivered + inBagCount < ord.target) {
+            return ord;
+        }
+    }
+    return null;
+}
+
+function triggerPlayerAction() {
+    if (state.screen !== 'PLAYING' || player.actionTarget) return;
+
+    const target = getInteractableTarget();
+    if (!target) {
+        showToast('Dekati gerobak untuk beli atau Pos Jastip untuk setor!', '#d97706');
+        return;
+    }
+
+    if (target.kind === 'dropoff') {
+        if (state.bag.length === 0) {
+            showToast('Tas masih kosong! Beli takjil dulu di gerobak.', '#d97706');
+            return;
+        }
+        player.actionTarget = target;
+        player.actionProgress = 0;
+        player.actionDuration = 0.45;
+        player.dir = 'down';
+    } else if (target.kind === 'stall') {
+        if (state.bag.length >= getBagCapacity()) {
+            showToast('🎒 Tas penuh! Setor dulu ke Pos Jastip berpayung hijau!', '#ef4444');
+            sfx.bump();
+            return;
+        }
+        const needed = getNeededItemFromStall(target.obj);
+        if (!needed) {
+            showToast('Pesanan dari gerobak ini sudah tercukupi!', '#6366f1');
+            return;
+        }
+        player.actionTarget = target;
+        player.actionProgress = 0;
+        player.actionDuration = getBuyDuration();
+        player.dir = 'up';
+    }
+}
+
+function finishPlayerAction() {
+    const target = player.actionTarget;
+    if (!target) return;
+
+    if (target.kind === 'stall') {
+        const needed = getNeededItemFromStall(target.obj);
+        if (needed && state.bag.length < getBagCapacity()) {
+            state.bag.push(needed.key);
+            sfx.coin();
+            renderBagHUD();
+            addFloatingText(player.x + 25, player.y - 10, `+1 ${needed.name} masuk tas`, '#fcd34d');
+
+            if (state.tutStep === 2) {
+                state.tutStep = 3;
+                updateTutorialBanner();
+            }
+        }
+    } else if (target.kind === 'dropoff') {
+        let deliveredCount = 0;
+        state.bag.forEach(itemKey => {
+            const ord = state.orders.find(o => o.key === itemKey);
+            if (ord && ord.delivered < ord.target) {
+                ord.delivered++;
+                deliveredCount++;
+            }
+        });
+        state.bag = [];
+        renderBagHUD();
+        renderOrderHUD();
+
+        if (deliveredCount > 0) {
+            const diff = DIFFICULTIES[saveData.selectedDiff];
+            const dayCfg = DAYS_DATA[state.currentDay - 1];
+            const bonusMult = (dayCfg.special === 'bonus_coin') ? 1.25 : 1.0;
+            const pts = deliveredCount * 200;
+            const coins = Math.round(deliveredCount * 15 * diff.coinMult * bonusMult);
+
+            state.score += pts;
+            state.earnedCoins += coins;
+            sfx.deliver();
+            addFloatingText(state.dropoff.x + 65, state.dropoff.y - 10, `Setor ${deliveredCount} Takjil! +${coins} Koin`, '#34d399');
+            showToast(`Berhasil menyetor ${deliveredCount} takjil ke Pos Jastip!`);
+
+            if (state.tutStep === 3) {
+                state.tutStep = 4;
+                updateTutorialBanner();
+                setTimeout(() => { state.tutStep = 0; updateTutorialBanner(); }, 4500);
+            }
+
+            // Cek apakah semua order hari ini telah selesai
+            if (state.orders.every(o => o.delivered >= o.target)) {
+                completeDay(true);
+            }
+        }
+    }
+
+    player.actionTarget = null;
+    player.actionProgress = 0;
+}
+
+function updateTutorialBanner() {
+    const banner = document.getElementById('tutorial-banner');
+    const stepEl = document.getElementById('tut-step-label');
+    const textEl = document.getElementById('tutorial-text');
+
+    if (state.tutStep === 0 || state.screen !== 'PLAYING') {
+        banner.classList.remove('active');
+        return;
+    }
+
+    banner.classList.add('active');
+    stepEl.textContent = `PANDUAN ${state.tutStep}/4`;
+    const messages = {
+        1: "Selamat datang di Hari Pertama! Gerakkan karakter memakai WASD / Panah (atau Analog Sentuh) mendekati gerobak yang sesuai pesanan.",
+        2: "Bagus! Sekarang tekan tombol SPASI (atau tombol AKSI hijau di kanan bawah) untuk membungkus takjil ke dalam tasmu.",
+        3: "Takjil sudah masuk tas! Sekarang bawa dan setorkan ke meja POS JASTIP berpayung hijau di bagian bawah jalan.",
+        4: "Luar biasa! Selesaikan sisa pesanan sebelum jam 18:00 Magrib. Ingat, mulai besok pesanan akan jauh lebih banyak!"
+    };
+    textEl.textContent = messages[state.tutStep];
+}
+
+/**
+ * ============================================================================
+ * 7. UPDATE LOOP & FISIKA PERMAINAN
+ * ============================================================================
+ */
+const keys = {};
+let joyVec = { x: 0, y: 0 };
+
+function update(dt) {
+    if (state.screen !== 'PLAYING') return;
+
+    // 1. Jalankan jam Magrib (berjalan pelan saat tutorial langkah 1-3 agar pemain tidak terburu-buru)
+    const tutFactor = (state.tutStep >= 1 && state.tutStep <= 3) ? 0.25 : 1.0;
+    state.virtualMinutes += dt * state.timeScale * tutFactor;
+
+    // Event Flash Order di pertengahan waktu (pukul 17:30)
+    const dayCfg = DAYS_DATA[state.currentDay - 1];
+    if ((dayCfg.special === 'flash_order' || dayCfg.special === 'final_boss') && !state.flashOrderDone && state.virtualMinutes >= 17 * 60 + 30) {
+        state.flashOrderDone = true;
+        const randOrder = state.orders[Math.floor(Math.random() * state.orders.length)];
+        randOrder.target += 2;
+        renderOrderHUD();
+        sfx.powerup();
+        showToast(`📲 FLASH ORDER! Pelanggan menambah +2 ${randOrder.name}!`, '#ec4899');
+    }
+
+    // Spawn Power-Up Orb berkala
+    if (Math.random() < dt * 0.14 && state.powerups.length < 1 && state.currentDay >= 2) {
+        state.powerups.push({
+            type: Math.random() < 0.6 ? 'speed' : 'time',
+            x: 180 + Math.random() * 680,
+            y: 290 + Math.random() * 190,
+            w: 38,
+            h: 38,
+            life: 9.0
+        });
+    }
+
+    // Cek Waktu Habis (18:00 Azan Magrib)
+    if (state.virtualMinutes >= state.endMinutes) {
+        state.virtualMinutes = state.endMinutes;
+        updateTopHUD();
+        completeDay(false);
+        return;
+    }
+
+    // 2. Proses Interaksi (Beli / Setor)
+    if (player.actionTarget) {
+        player.actionProgress += dt;
+        if (player.actionProgress >= player.actionDuration) {
+            finishPlayerAction();
+        }
+    }
+
+    // 3. Gerakan Pemain (Keyboard + Virtual Joystick)
+    if (player.slowTimer > 0) player.slowTimer -= dt;
+    if (player.speedBoostTimer > 0) player.speedBoostTimer -= dt;
+
+    let dx = joyVec.x;
+    let dy = joyVec.y;
+    if (keys['ArrowUp'] || keys['KeyW']) dy -= 1;
+    if (keys['ArrowDown'] || keys['KeyS']) dy += 1;
+    if (keys['ArrowLeft'] || keys['KeyA']) dx -= 1;
+    if (keys['ArrowRight'] || keys['KeyD']) dx += 1;
+
+    if (player.slipTimer > 0) {
+        player.slipTimer -= dt;
+        dx = player.slipVx;
+        dy = player.slipVy;
+    }
+
+    if (Math.hypot(dx, dy) > 0.08) {
+        // Batalkan antrean jika pemain sengaja bergerak menjauh
+        if (player.actionTarget && player.slipTimer <= 0) {
+            player.actionTarget = null;
+            player.actionProgress = 0;
+        }
+
+        const len = Math.hypot(dx, dy);
+        if (len > 1) { dx /= len; dy /= len; }
+
+        if (Math.abs(dx) > Math.abs(dy)) player.dir = dx > 0 ? 'right' : 'left';
+        else player.dir = dy > 0 ? 'down' : 'up';
+
+        const spd = getPlayerSpeed();
+        let nx = player.x + dx * spd * dt;
+        let ny = player.y + dy * spd * dt;
+
+        // Batas jalan pasar
+        nx = Math.max(36, Math.min(WORLD_W - player.w - 36, nx));
+        ny = Math.max(210, Math.min(WORLD_H - player.h - 20, ny));
+
+        // Cek tabrakan rintangan padat (becak & pembatas jalan)
+        let blocked = false;
+        for (const obs of state.obstacles) {
+            if (obs.type === 'puddle') continue;
+            if (nx + 12 < obs.x + obs.w - 10 && nx + player.w - 12 > obs.x + 10 &&
+                ny + 35 < obs.y + obs.h - 8 && ny + player.h - 6 > obs.y + 18) {
+                blocked = true;
+                break;
+            }
+        }
+        if (!blocked) {
+            player.x = nx;
+            player.y = ny;
+        }
+
+        // Cek genangan air licin
+        for (const obs of state.obstacles) {
+            if (obs.type !== 'puddle') continue;
+            const px = player.x + player.w / 2;
+            const py = player.y + player.h - 10;
+            if (px > obs.x + 10 && px < obs.x + obs.w - 10 && py > obs.y + 8 && py < obs.y + obs.h - 8) {
+                if (player.slipTimer <= 0 && getProfile().shoeLv < 3) {
+                    player.slipTimer = 0.35;
+                    player.slipVx = dx * 1.35;
+                    player.slipVy = dy * 1.35;
+                    addFloatingText(player.x + 25, player.y, 'Licin!', '#60a5fa');
+                }
+            }
+        }
+
+        // Tutorial langkah 1 -> 2 saat pemain mendekati gerobak
+        if (state.tutStep === 1) {
+            const near = getInteractableTarget();
+            if (near && near.kind === 'stall') {
+                state.tutStep = 2;
+                updateTutorialBanner();
+            }
+        }
+
+        player.animTimer += dt;
+        if (player.animTimer >= 0.13) {
+            player.animTimer = 0;
+            player.frame = (player.frame + 1) % 4;
+        }
+    } else {
+        player.frame = 0;
+    }
+
+    // 4. Pergerakan NPC Kerumunan & Tabrakan
+    const diff = DIFFICULTIES[saveData.selectedDiff];
+    const prof = getProfile();
+
+    state.npcs.forEach(npc => {
+        npc.x += npc.vx * dt;
+        if (npc.x <= 45 || npc.x + npc.w >= WORLD_W - 45) {
+            npc.vx *= -1;
+        }
+        npc.animTimer += dt;
+        if (npc.animTimer >= 0.16) {
+            npc.animTimer = 0;
+            npc.frame = (npc.frame + 1) % 4;
+        }
+
+        // Deteksi tabrakan AABB
+        if (player.x + 14 < npc.x + npc.w - 10 &&
+            player.x + player.w - 14 > npc.x + 10 &&
+            player.y + 38 < npc.y + npc.h - 6 &&
+            player.y + player.h - 6 > npc.y + 28) {
+
+            if (player.slowTimer <= 0) {
+                const slowReduce = Math.pow(0.82, prof.whistleLv);
+                player.slowTimer = diff.slowDur * slowReduce;
+                sfx.bump();
+
+                // Pada mode Sulit/Sangat Sulit, 1 item di tas bisa tumpah!
+                if (diff.dropOnHit && state.bag.length > 0 && Math.random() < 0.55) {
+                    const dropped = state.bag.pop();
+                    renderBagHUD();
+                    addFloatingText(player.x + 25, player.y - 12, `Aduh! 1 ${SPRITE_RATIOS.main.items[dropped].name} jatuh!`, '#f87171');
+                } else {
+                    addFloatingText(player.x + 25, player.y - 8, 'Permisi, padat!', '#fca5a5');
+                }
+            }
+        }
+    });
+
+    // 5. Power-Up Orb
+    state.powerups.forEach(p => {
+        p.life -= dt;
+        if (Math.hypot((player.x + player.w/2) - (p.x + p.w/2), (player.y + player.h/2) - (p.y + p.h/2)) < 48) {
+            p.life = 0;
+            sfx.powerup();
+            if (p.type === 'speed') {
+                player.speedBoostTimer = 5.5;
+                addFloatingText(player.x + 25, player.y - 12, '⚡ Lari Kilat 5 Detik!', '#fcd34d');
+            } else {
+                state.virtualMinutes = Math.max(diff.startMin, state.virtualMinutes - 6);
+                addFloatingText(player.x + 25, player.y - 12, '⏳ Tambahan Waktu!', '#34d399');
+            }
+        }
+    });
+    state.powerups = state.powerups.filter(p => p.life > 0);
+
+    // 6. Floating Texts
+    state.floatingTexts.forEach(f => { f.y -= 30 * dt; f.life -= dt; });
+    state.floatingTexts = state.floatingTexts.filter(f => f.life > 0);
+
+    updateTopHUD();
+}
+
+/**
+ * ============================================================================
+ * 8. RENDERING PASAR SORE & SEMUA SPRITE
+ * ============================================================================
+ */
+function renderGame() {
+    ctx.clearRect(0, 0, WORLD_W, WORLD_H);
+
+    // Transisi warna langit senja seiring mendekati pukul 18:00
+    const progressToMagrib = Math.max(0, Math.min(1, (state.virtualMinutes - 990) / 90));
+    const skyGrad = ctx.createLinearGradient(0, 0, 0, 175);
+    skyGrad.addColorStop(0, progressToMagrib > 0.7 ? '#1e1b4b' : '#4c1d95');
+    skyGrad.addColorStop(0.55, progressToMagrib > 0.7 ? '#7c2d12' : '#c2410c');
+    skyGrad.addColorStop(1, '#fb923c');
+    ctx.fillStyle = skyGrad;
+    ctx.fillRect(0, 0, WORLD_W, 175);
+
+    // Gapura Ramadhan di kejauhan tengah
+    drawSprite(ctx, 'props', SPRITE_RATIOS.props.gapura, WORLD_W / 2 - 75, 42, 150, 130, true);
+
+    // Trotoar & Jalanan Aspal Pasar
+    ctx.fillStyle = '#78716c';
+    ctx.fillRect(0, 165, WORLD_W, 85);
+    ctx.fillStyle = '#57534e';
+    ctx.fillRect(0, 245, WORLD_W, 8);
+
+    const dayCfg = DAYS_DATA[state.currentDay - 1];
+    const isRainy = (dayCfg.special || '').includes('rain') || dayCfg.special === 'final_boss';
+    ctx.fillStyle = isRainy ? '#263242' : '#334155';
+    ctx.fillRect(0, 253, WORLD_W, WORLD_H - 253);
+
+    // Marka jalan
+    ctx.strokeStyle = 'rgba(253, 224, 71, 0.3)';
+    ctx.lineWidth = 4;
+    ctx.setLineDash([28, 24]);
+    ctx.beginPath();
+    ctx.moveTo(0, 435);
+    ctx.lineTo(WORLD_W, 435);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Genangan air (dirender di permukaan aspal sebelum karakter)
+    state.obstacles.forEach(obs => {
+        if (obs.type === 'puddle') {
+            drawSprite(ctx, 'props', SPRITE_RATIOS.props.puddle, obs.x, obs.y, obs.w, obs.h, false);
+        }
+    });
+
+    // Gerobak Takjil
+    const nearTarget = getInteractableTarget();
+    state.stalls.forEach(stall => {
+        const isNear = nearTarget && nearTarget.kind === 'stall' && nearTarget.obj.id === stall.id;
+        const needed = getNeededItemFromStall(stall);
+
+        // Lingkaran area interaksi
+        ctx.fillStyle = isNear ? 'rgba(251, 191, 36, 0.34)' : (needed ? 'rgba(16, 185, 129, 0.16)' : 'rgba(255,255,255,0.06)');
+        ctx.beginPath();
+        ctx.ellipse(stall.x + stall.w / 2, stall.y + stall.h + 10, 56, 19, 0, 0, Math.PI * 2);
+        ctx.fill();
+        if (isNear || needed) {
+            ctx.strokeStyle = isNear ? '#fcd34d' : 'rgba(52, 211, 153, 0.6)';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+        }
+
+        drawSprite(ctx, 'main', SPRITE_RATIOS.main.carts[stall.cartKey], stall.x, stall.y, stall.w, stall.h, true);
+
+        // Papan Ikon Menu di atas gerobak
+        const bw = stall.sells.length * 36 + 14;
+        const bx = stall.x + stall.w / 2 - bw / 2;
+        const by = stall.y - 34;
+        ctx.fillStyle = 'rgba(24, 14, 38, 0.92)';
+        ctx.beginPath();
+        ctx.roundRect(bx, by, bw, 34, 9);
+        ctx.fill();
+        ctx.strokeStyle = needed ? '#34d399' : 'rgba(255,255,255,0.2)';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        stall.sells.forEach((k, idx) => {
+            drawSprite(ctx, 'main', SPRITE_RATIOS.main.items[k], bx + 7 + idx * 36, by + 3, 28, 28, false);
+        });
+    });
+
+    // Pos Jastip (Titik Drop-off di bagian bawah)
+    const isDropNear = nearTarget && nearTarget.kind === 'dropoff';
+    ctx.fillStyle = state.bag.length > 0 ? (isDropNear ? 'rgba(16, 185, 129, 0.42)' : 'rgba(16, 185, 129, 0.22)') : 'rgba(255,255,255,0.06)';
+    ctx.beginPath();
+    ctx.ellipse(state.dropoff.x + state.dropoff.w / 2, state.dropoff.y + state.dropoff.h - 8, 72, 24, 0, 0, Math.PI * 2);
+    ctx.fill();
+    if (state.bag.length > 0) {
+        ctx.strokeStyle = '#34d399';
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+    }
+    drawSprite(ctx, 'props', SPRITE_RATIOS.props.pos_jastip, state.dropoff.x, state.dropoff.y, state.dropoff.w, state.dropoff.h, true);
+    drawSprite(ctx, 'props', SPRITE_RATIOS.props.motor_right, state.dropoff.x - 75, state.dropoff.y + 18, 82, 78, true);
+
+    // Power-Up Orb
+    state.powerups.forEach(p => {
+        const bob = Math.sin(performance.now() * 0.006) * 4;
+        drawSprite(ctx, 'props', SPRITE_RATIOS.props.orb, p.x, p.y + bob, p.w, p.h, false);
+    });
+
+    // Depth-sorted entities (Rintangan padat, NPC, Pemain)
+    const entities = [];
+
+    state.obstacles.forEach(obs => {
+        if (obs.type === 'puddle') return;
+        entities.push({
+            y: obs.y + obs.h,
+            draw: () => drawSprite(ctx, 'props', SPRITE_RATIOS.props[obs.type], obs.x, obs.y, obs.w, obs.h, true)
+        });
+    });
+
+    state.npcs.forEach(npc => {
+        entities.push({
+            y: npc.y + npc.h,
+            draw: () => {
+                ctx.fillStyle = 'rgba(0,0,0,0.28)';
+                ctx.beginPath();
+                ctx.ellipse(npc.x + npc.w / 2, npc.y + npc.h - 4, npc.w * 0.38, 8, 0, 0, Math.PI * 2);
+                ctx.fill();
+
+                if (npc.isPair) {
+                    drawSprite(ctx, 'main', SPRITE_RATIOS.main.pairs[npc.pairIdx], npc.x, npc.y, npc.w, npc.h, true, npc.vx < 0);
+                } else {
+                    const movingRight = npc.vx >= 0;
+                    const rowKey = movingRight ? npc.soloCfg.right : npc.soloCfg.left;
+                    const flip = movingRight ? !!npc.soloCfg.flipRight : !!npc.soloCfg.flipLeft;
+                    const frames = SPRITE_RATIOS.npc[rowKey];
+                    drawSprite(ctx, 'npc', frames[npc.frame % frames.length], npc.x, npc.y, npc.w, npc.h, true, flip);
+                }
+            }
+        });
+    });
+
+    entities.push({
+        y: player.y + player.h,
+        draw: () => {
+            ctx.fillStyle = 'rgba(0,0,0,0.35)';
+            ctx.beginPath();
+            ctx.ellipse(player.x + player.w / 2, player.y + player.h - 4, 21, 7, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            if (player.slowTimer > 0 && Math.floor(player.slowTimer * 12) % 2 === 0) ctx.globalAlpha = 0.55;
+            const frames = SPRITE_RATIOS.main.player[player.dir];
+            drawSprite(ctx, 'main', frames[player.frame % 4], player.x, player.y, player.w, player.h, true);
+            ctx.globalAlpha = 1.0;
+
+            // Progress bar antre / setor di atas kepala pemain
+            if (player.actionTarget) {
+                const ratio = Math.min(1, player.actionProgress / player.actionDuration);
+                const bw = 62, bh = 9;
+                const bx = player.x + player.w / 2 - bw / 2;
+                const by = player.y - 14;
+                ctx.fillStyle = '#1e1b4b';
+                ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 4); ctx.fill();
+                ctx.fillStyle = player.actionTarget.kind === 'dropoff' ? '#34d399' : '#fcd34d';
+                ctx.beginPath(); ctx.roundRect(bx + 2, by + 2, (bw - 4) * ratio, bh - 4, 3); ctx.fill();
+            }
+        }
+    });
+
+    entities.sort((a, b) => a.y - b.y);
+    entities.forEach(e => e.draw());
+
+    // Efek rintik hujan visual pada hari hujan
+    if (isRainy) {
+        ctx.strokeStyle = 'rgba(186, 230, 253, 0.35)';
+        ctx.lineWidth = 1.5;
+        const t = performance.now() * 0.35;
+        for (let i = 0; i < 45; i++) {
+            const rx = ((i * 73 + t * 0.4) % WORLD_W);
+            const ry = ((i * 97 + t * 1.6) % WORLD_H);
+            ctx.beginPath();
+            ctx.moveTo(rx, ry);
+            ctx.lineTo(rx - 5, ry + 14);
+            ctx.stroke();
+        }
+    }
+
+    // Floating Texts
+    state.floatingTexts.forEach(ft => {
+        ctx.globalAlpha = Math.max(0, Math.min(1, ft.life));
+        ctx.font = '800 14px "Fredoka", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#1e0f33';
+        ctx.fillText(ft.text, ft.x + 1.5, ft.y + 1.5);
+        ctx.fillStyle = ft.color;
+        ctx.fillText(ft.text, ft.x, ft.y);
+        ctx.globalAlpha = 1.0;
+    });
+}
+
+/**
+ * ============================================================================
+ * 9. MANAJEMEN UI, KALENDER 29 HARI, TOKO UPGRADE & ENDING
+ * ============================================================================
+ */
+function showScreen(screenName) {
+    state.screen = screenName;
+    document.querySelectorAll('.screen-overlay').forEach(el => el.classList.add('hidden'));
+    const map = {
+        TITLE: 'screen-title',
+        MAP: 'screen-map',
+        STORY: 'screen-story',
+        SHOP: 'screen-shop',
+        RESULT: 'screen-result',
+        ENDING: 'screen-ending'
+    };
+    if (map[screenName]) {
+        document.getElementById(map[screenName]).classList.remove('hidden');
+    }
+    updateTutorialBanner();
+}
+
+function renderOrderHUD() {
+    const list = document.getElementById('order-list');
+    list.innerHTML = '';
+    document.getElementById('hud-day-label').textContent = `📋 Order Hari ${state.currentDay}`;
+    document.getElementById('hud-diff-badge').textContent = DIFFICULTIES[saveData.selectedDiff].label;
+
+    state.orders.forEach(ord => {
+        const chip = document.createElement('div');
+        chip.className = 'order-chip' + (ord.delivered >= ord.target ? ' done' : '');
+        const c = document.createElement('canvas');
+        c.width = 36; c.height = 36;
+        drawSprite(c.getContext('2d'), 'main', SPRITE_RATIOS.main.items[ord.key], 2, 2, 32, 32, false);
+        const span = document.createElement('span');
+        span.textContent = `${ord.delivered}/${ord.target} ${ord.name}`;
+        chip.appendChild(c);
+        chip.appendChild(span);
+        list.appendChild(chip);
+    });
+}
+
+function renderBagHUD() {
+    const slotsEl = document.getElementById('bag-slots');
+    slotsEl.innerHTML = '';
+    const cap = getBagCapacity();
+    for (let i = 0; i < cap; i++) {
+        const div = document.createElement('div');
+        const itemKey = state.bag[i];
+        div.className = 'bag-slot' + (itemKey ? ' filled' : '');
+        if (itemKey) {
+            const c = document.createElement('canvas');
+            c.width = 32; c.height = 32;
+            drawSprite(c.getContext('2d'), 'main', SPRITE_RATIOS.main.items[itemKey], 2, 2, 28, 28, false);
+            div.appendChild(c);
+        }
+        slotsEl.appendChild(div);
+    }
+}
+
+function updateTopHUD() {
+    const mins = Math.floor(state.virtualMinutes);
+    const hh = String(Math.floor(mins / 60)).padStart(2, '0');
+    const mm = String(mins % 60).padStart(2, '0');
+    const clockEl = document.getElementById('clock-val');
+    clockEl.textContent = `${hh}:${mm}`;
+    if (mins >= 17 * 60 + 42) clockEl.classList.add('urgent');
+    else clockEl.classList.remove('urgent');
+
+    document.getElementById('coin-val').textContent = getProfile().coins + state.earnedCoins;
+    document.getElementById('score-val').textContent = state.score;
+}
+
+function showToast(msg, bg = 'rgba(16, 185, 129, 0.95)') {
+    const el = document.getElementById('toast-msg');
+    el.textContent = msg;
+    el.style.background = bg;
+    el.classList.add('show');
+    clearTimeout(el._t);
+    el._t = setTimeout(() => el.classList.remove('show'), 2100);
+}
+
+function addFloatingText(x, y, text, color) {
+    state.floatingTexts.push({ x, y, text, color, life: 1.1 });
+}
+
+// Kalender 29 Hari
+function openCalendarMap() {
+    const prof = getProfile();
+    const grid = document.getElementById('days-grid');
+    grid.innerHTML = '';
+    document.getElementById('map-coin-text').textContent = prof.coins;
+
+    const totalStars = Object.values(prof.stars).reduce((a, b) => a + b, 0);
+    document.getElementById('map-summary').textContent =
+        `Mode ${DIFFICULTIES[saveData.selectedDiff].label} • Bintang: ${totalStars}/87 ⭐ • Koin: ${prof.coins}`;
+
+    DAYS_DATA.forEach(d => {
+        const unlocked = d.day <= prof.unlockedDay;
+        const tile = document.createElement('div');
+        tile.className = 'day-tile' + (!unlocked ? ' locked' : '') + (d.special ? ' special' : '');
+        const st = prof.stars[d.day] || 0;
+        tile.innerHTML = `
+            <div class="day-num">${unlocked ? 'Hari ' + d.day : '🔒 ' + d.day}</div>
+            <div class="day-stars">${unlocked ? ('⭐'.repeat(st) + '☆'.repeat(3 - st)) : 'Terkunci'}</div>
+        `;
+        if (unlocked) {
+            tile.onclick = () => openStoryForDay(d.day);
+        }
+        grid.appendChild(tile);
+    });
+
+    showScreen('MAP');
+}
+
+function openStoryForDay(dayNum) {
+    const d = DAYS_DATA[dayNum - 1];
+    state.currentDay = dayNum;
+    document.getElementById('story-day-badge').textContent = `HARI KE-${dayNum} RAMADHAN`;
+    document.getElementById('story-title').textContent = d.title;
+    document.getElementById('story-content').textContent = d.story;
+    document.getElementById('story-challenge').textContent = `⚡ ${d.tag}`;
+    showScreen('STORY');
+}
+
+// Toko Upgrade
+let returnScreenFromShop = 'TITLE';
+function openShop(fromScreen) {
+    returnScreenFromShop = fromScreen;
+    renderShopUI();
+    showScreen('SHOP');
+}
+
+function renderShopUI() {
+    const prof = getProfile();
+    const diff = DIFFICULTIES[saveData.selectedDiff];
+    document.getElementById('shop-coin-display').textContent = `${prof.coins} Koin`;
+
+    const maxBagUpgrades = diff.maxBag - diff.baseBag;
+    const bagSpriteKey = prof.bagLv === 0 ? 'bag_1' : (prof.bagLv === 1 ? 'bag_2' : 'bag_3');
+
+    const upgrades = [
+        {
+            key: 'bagLv',
+            title: 'Kapasitas Tas Jastip',
+            desc: `Muatan saat ini: ${getBagCapacity()} slot (Maks ${diff.maxBag})`,
+            lv: prof.bagLv,
+            max: maxBagUpgrades,
+            cost: Math.round((80 + prof.bagLv * 90) * diff.priceMult),
+            sprite: bagSpriteKey
+        },
+        {
+            key: 'shoeLv',
+            title: 'Sepatu Lari Bersayap',
+            desc: `Kecepatan +12% & Lv.3 kebal genangan air licin`,
+            lv: prof.shoeLv,
+            max: 3,
+            cost: Math.round((70 + prof.shoeLv * 85) * diff.priceMult),
+            sprite: 'shoe'
+        },
+        {
+            key: 'whistleLv',
+            title: 'Aura Gesit & Bungkus',
+            desc: `Bungkus takjil lebih cepat & tabrakan NPC singkat`,
+            lv: prof.whistleLv,
+            max: 3,
+            cost: Math.round((65 + prof.whistleLv * 80) * diff.priceMult),
+            sprite: 'orb'
+        }
+    ];
+
+    const container = document.getElementById('shop-items-container');
+    container.innerHTML = '';
+
+    upgrades.forEach(u => {
+        const card = document.createElement('div');
+        card.className = 'shop-item';
+        const c = document.createElement('canvas');
+        c.width = 56; c.height = 56;
+        drawSprite(c.getContext('2d'), 'props', SPRITE_RATIOS.props[u.sprite], 4, 4, 48, 48, false);
+
+        const isMax = u.lv >= u.max;
+        const btn = document.createElement('button');
+        btn.className = 'btn-gold';
+        btn.style.padding = '8px 12px';
+        btn.style.fontSize = '0.85rem';
+        btn.style.minWidth = '100%';
+        btn.textContent = isMax ? 'MAKSIMAL ✔' : `Upgrade (${u.cost} Koin)`;
+        btn.disabled = isMax || prof.coins < u.cost;
+        if (btn.disabled) btn.style.opacity = '0.5';
+
+        btn.onclick = () => {
+            if (prof.coins >= u.cost && !isMax) {
+                prof.coins -= u.cost;
+                prof[u.key]++;
+                persistSave();
+                sfx.coin();
+                renderShopUI();
+            }
+        };
+
+        card.appendChild(c);
+        card.innerHTML += `<h4>${u.title} (Lv.${u.lv}/${u.max})</h4><p>${u.desc}</p>`;
+        card.appendChild(btn);
+        container.appendChild(card);
+    });
+}
+
+// Penyelesaian Hari (Menang / Kalah)
+function completeDay(isWin) {
+    sfx.bedug(isWin);
+    const prof = getProfile();
+
+    if (isWin) {
+        const remMins = Math.max(0, Math.floor(state.endMinutes - state.virtualMinutes));
+        const timeBonus = remMins * 18;
+        state.score += timeBonus;
+
+        // Penilaian 1 - 3 Bintang berdasarkan sisa waktu
+        const stars = remMins >= 22 ? 3 : (remMins >= 10 ? 2 : 1);
+        const prevStar = prof.stars[state.currentDay] || 0;
+        if (stars > prevStar) prof.stars[state.currentDay] = stars;
+
+        prof.coins += state.earnedCoins;
+        prof.totalScore += state.score;
+        if (state.currentDay === prof.unlockedDay && prof.unlockedDay < 29) {
+            prof.unlockedDay++;
+        }
+        persistSave();
+
+        // Jika menuntaskan Hari ke-29 -> Tampilkan Ending Malam Hari Raya!
+        if (state.currentDay === 29) {
+            const totalStars = Object.values(prof.stars).reduce((a, b) => a + b, 0);
+            const rankMap = { easy: 'Sahabat Ngabuburit', medium: 'Kurir Andalan Warga', hard: 'Jawara Jastip Ramadhan', extreme: 'Legenda Sultan Takjil' };
+            document.getElementById('ending-total-score').textContent = `Total Skor Akumulasi: ${prof.totalScore}`;
+            document.getElementById('ending-stars-rank').textContent = `Bintang: ${totalStars}/87 ⭐ • Gelar: ${rankMap[saveData.selectedDiff]}`;
+            showScreen('ENDING');
+            return;
+        }
+
+        document.getElementById('res-badge').textContent = '🕌 ALHAMDULILLAH, TEPAT WAKTU!';
+        document.getElementById('res-badge').style.color = '#6ee7b7';
+        document.getElementById('res-title').textContent = `Hari ke-${state.currentDay} Tuntas!`;
+        document.getElementById('res-desc').textContent = `Semua pesanan warga berhasil diantar sebelum Azan Magrib (+${timeBonus} bonus sisa waktu).`;
+        document.getElementById('res-stars').textContent = '⭐'.repeat(stars) + '☆'.repeat(3 - stars);
+        document.getElementById('res-score').textContent = `Skor Hari Ini: ${state.score}`;
+        document.getElementById('res-coins').textContent = `Komisi Masuk Kantong: +${state.earnedCoins} Koin`;
+        document.getElementById('btn-res-next').style.display = 'inline-block';
+    } else {
+        // Kalah: Waktu habis pukul 18:00. Tetap dapat 50% koin dari setoran yang sempat masuk!
+        const consolationCoins = Math.floor(state.earnedCoins * 0.5);
+        prof.coins += consolationCoins;
+        persistSave();
+
+        document.getElementById('res-badge').textContent = '⏰ AZAN MAGRIB BERKUMANDANG (18:00)';
+        document.getElementById('res-badge').style.color = '#fca5a5';
+        document.getElementById('res-title').textContent = 'Waktu Habis! Telat Magrib';
+        document.getElementById('res-desc').textContent = 'Pasar sudah tutup sebelum seluruh pesanan disetor ke Pos Jastip. Coba upgrade tas atau atur rute lebih cepat!';
+        document.getElementById('res-stars').textContent = '☆☆☆';
+        document.getElementById('res-score').textContent = `Skor Sementara: ${state.score}`;
+        document.getElementById('res-coins').textContent = `Upah Setoran Sebagian (50%): +${consolationCoins} Koin`;
+        document.getElementById('btn-res-next').style.display = 'none';
+    }
+
+    showScreen('RESULT');
+}
+
+/**
+ * ============================================================================
+ * 10. EVENT LISTENERS KONTROL (KEYBOARD, TOUCH JOYSTICK, TOMBOL UI)
+ * ============================================================================
+ */
+window.addEventListener('keydown', e => {
+    keys[e.code] = true;
+    if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
+    if ((e.code === 'Space' || e.code === 'Enter') && state.screen === 'PLAYING') {
+        triggerPlayerAction();
+    }
+});
+window.addEventListener('keyup', e => { keys[e.code] = false; });
+
+// Virtual Analog Joystick untuk HP & Chromebook Touchscreen
+const joyZone = document.getElementById('joystick-zone');
+const joyKnob = document.getElementById('joystick-knob');
+let joyActive = false;
+
+function handleJoyMove(clientX, clientY) {
+    const rect = joyZone.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    const maxR = 38;
+    let dx = clientX - cx;
+    let dy = clientY - cy;
+    const dist = Math.hypot(dx, dy);
+    if (dist > maxR) {
+        dx = (dx / dist) * maxR;
+        dy = (dy / dist) * maxR;
+    }
+    joyKnob.style.transform = `translate(${dx}px, ${dy}px)`;
+    joyVec.x = dx / maxR;
+    joyVec.y = dy / maxR;
+}
+
+joyZone.addEventListener('touchstart', e => {
+    e.preventDefault();
+    joyActive = true;
+    handleJoyMove(e.touches[0].clientX, e.touches[0].clientY);
+}, { passive: false });
+
+joyZone.addEventListener('touchmove', e => {
+    e.preventDefault();
+    if (joyActive) handleJoyMove(e.touches[0].clientX, e.touches[0].clientY);
+}, { passive: false });
+
+const resetJoy = () => {
+    joyActive = false;
+    joyVec.x = 0; joyVec.y = 0;
+    joyKnob.style.transform = 'translate(0px, 0px)';
+};
+joyZone.addEventListener('touchend', resetJoy);
+joyZone.addEventListener('touchcancel', resetJoy);
+
+const touchActionBtn = document.getElementById('btn-touch-action');
+touchActionBtn.addEventListener('touchstart', e => { e.preventDefault(); triggerPlayerAction(); }, { passive: false });
+touchActionBtn.addEventListener('mousedown', () => triggerPlayerAction());
+
+// Pemilihan Tingkat Kesulitan
+document.querySelectorAll('.diff-btn').forEach(btn => {
+    if (btn.dataset.diff === saveData.selectedDiff) btn.classList.add('selected');
+    else btn.classList.remove('selected');
+
+    btn.onclick = () => {
+        document.querySelectorAll('.diff-btn').forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        saveData.selectedDiff = btn.dataset.diff;
+        persistSave();
+    };
+});
+
+// Navigasi Tombol Layar
+document.getElementById('btn-open-map').onclick = () => { sfx.init(); openCalendarMap(); };
+document.getElementById('btn-open-shop-title').onclick = () => { sfx.init(); openShop('TITLE'); };
+document.getElementById('btn-map-back').onclick = () => showScreen('TITLE');
+document.getElementById('btn-map-shop').onclick = () => openShop('MAP');
+document.getElementById('btn-story-cancel').onclick = () => openCalendarMap();
+document.getElementById('btn-story-play').onclick = () => {
+    sfx.init();
+    setupLevel(state.currentDay);
+    showScreen('PLAYING');
+};
+document.getElementById('btn-shop-close').onclick = () => {
+    if (returnScreenFromShop === 'MAP') openCalendarMap();
+    else showScreen(returnScreenFromShop);
+};
+document.getElementById('btn-res-retry').onclick = () => openStoryForDay(state.currentDay);
+document.getElementById('btn-res-shop').onclick = () => openShop('RESULT');
+document.getElementById('btn-res-next').onclick = () => {
+    if (state.currentDay < 29) openStoryForDay(state.currentDay + 1);
+};
+document.getElementById('btn-ending-map').onclick = () => openCalendarMap();
+
+// Loop Utama
+function mainLoop(ts) {
+    if (!state.lastTime) state.lastTime = ts;
+    const dt = Math.min(0.05, (ts - state.lastTime) / 1000);
+    state.lastTime = ts;
+
+    update(dt);
+    renderGame();
+    requestAnimationFrame(mainLoop);
+}
+
+window.onload = () => {
+    setupLevel(1);
+    showScreen('TITLE');
+    requestAnimationFrame(mainLoop);
+};
+</script>
+</body>
+</html>
